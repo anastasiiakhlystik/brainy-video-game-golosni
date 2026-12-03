@@ -110,7 +110,16 @@ h1{font:800 clamp(26px,4.5vw,42px)/1.05 Comfortaa,Nunito,sans-serif;margin:0 0 6
 .chapter .nm{font:800 clamp(13px,2.1vw,20px)/1.15 Nunito}
 .chapter .ab{font:600 clamp(10px,1.4vw,13px)/1.3 Nunito;opacity:.75}
 .chapter .st{color:#e0a800;font-size:clamp(14px,2.2vw,20px);letter-spacing:.08em}.chapter .st em{color:#d9d2c5;font-style:normal}
-.chapter.soon{opacity:.75;cursor:default;box-shadow:0 6px 0 #9c8f80;background:#f1e9dd}
+.chapter.soon{cursor:default}
+.chapter.locked{background:#f1e9dd;box-shadow:0 6px 0 #9c8f80;cursor:default;position:relative}
+.chapter .lock{position:absolute;top:10px;right:12px;width:18px;height:14px;border-radius:3px;background:#9c8f80}
+.chapter .lock::before{content:"";position:absolute;left:3px;top:-9px;width:8px;height:10px;border:3px solid #9c8f80;border-bottom:0;border-radius:8px 8px 0 0}
+.chapter .row{display:flex;gap:6px;margin-top:4px}
+.chapter input{flex:1;min-width:0;font:800 16px/1 Nunito;padding:.5em .6em;border:2px solid #d8c9b4;border-radius:10px;background:#fff;color:#2b2233;text-transform:uppercase}
+.chapter input:focus-visible{outline:3px solid #1d57b8;outline-offset:1px}
+.mini{font:800 14px/1 Nunito;border:0;border-radius:10px;padding:0 .8em;min-height:40px;background:var(--org);color:#fff;cursor:pointer}
+.chapter .msg{font:700 12px/1.2 Nunito;color:#b3261e;min-height:1.2em}
+.chapter.nope{animation:wob .45s ease}
 .btn.alt{background:#1d57b8;box-shadow:0 4px 0 #123a7a}
 .opt.crystal{width:11%;aspect-ratio:.8;background:linear-gradient(160deg,#d9c9ff,#8c6be0 60%,#5b3fb0);clip-path:polygon(50% 0,100% 30%,85% 100%,15% 100%,0 30%);color:#fff}
 .opt.lantern{width:12%;aspect-ratio:.85;background:radial-gradient(circle at 50% 45%,#fff3c0,#f3b742 70%);border-radius:40% 40% 30% 30%;color:#5a3d00;font-size:clamp(13px,2.8vw,30px);box-shadow:0 0 0 4px #6b5a3a}
@@ -236,7 +245,8 @@ const CHAPTERS = [
            { t: "Т", x: 62, y: 30, fail: "Замок не відчиняється! «Стр» — не слово. Яка голосна ховається?", boom: "Клац!" }],
     win: "Сир! Замок відчинився! Голосна И сховалася в серединці слова. Заходимо!" }
  ]},
- { id: "ch2", title: "Таємниця Букволенду", about: "Нові пригоди в місті", soon: true }
+ { id: "ch2", title: "Таємниця Букволенду", about: "Нові пригоди в місті", soon: true,
+   code: "ЛИСИЧКА" }  /* чарівне слово для розділу 2 — можна змінити */
 ];
 
 /* ---------- sound + voice ---------- */
@@ -369,19 +379,41 @@ function start(id) {
   CH = CHAPTERS.find(c => c.id === id) || CHAPTERS[0]; STORY = CH.scenes;
   $("cover").classList.add("hide"); playScene(0, run);
 }
+const norm = s => s.trim().toUpperCase().replace(/I/g, "І").replace(/\s+/g, "");
+function isOpen(c, p) { return !c.code || (p.open || []).includes(c.id); }
 function showMenu() {
   stopAll();
   const p = loadProg();
   $("chap").innerHTML = CHAPTERS.map((c, i) => {
-    const st = p[c.id] || 0;
-    return `<button class="chapter${c.soon ? " soon" : ""}" data-id="${c.id}" ${c.soon ? "disabled" : ""}>
-      <span class="num">Розділ ${i + 1}</span><span class="nm">${c.title}</span>
-      <span class="ab">${c.soon ? "Скоро" : c.about}</span>
-      ${c.soon ? "" : `<span class="st">${"★".repeat(st)}<em>${"★".repeat(3 - st)}</em></span>`}</button>`;
+    const st = p[c.id] || 0, prev = CHAPTERS[i - 1];
+    const prevDone = !prev || (p[prev.id] || 0) > 0;
+    const head = `<span class="num">Розділ ${i + 1}</span><span class="nm">${c.title}</span>`;
+    if (!isOpen(c, p)) {
+      if (!prevDone) return `<div class="chapter locked">${head}<span class="ab">Спершу пройди розділ ${i}</span><span class="lock" aria-hidden="true"></span></div>`;
+      return `<form class="chapter locked code" data-id="${c.id}">${head}
+        <label class="ab" for="code-${c.id}">Введи чарівне слово від вчительки</label>
+        <span class="row"><input id="code-${c.id}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="чарівне слово"><button class="mini">Відкрити</button></span>
+        <span class="msg" aria-live="polite"></span></form>`;
+    }
+    if (c.soon) return `<div class="chapter soon">${head}<span class="ab">Розділ відкрито! Пригоди вже зовсім скоро</span></div>`;
+    return `<button class="chapter" data-id="${c.id}">${head}<span class="ab">${c.about}</span>
+      <span class="st">${"★".repeat(st)}<em>${"★".repeat(3 - st)}</em></span></button>`;
   }).join("");
-  $("chap").querySelectorAll(".chapter:not(.soon)").forEach(b => b.onclick = () => start(b.dataset.id));
+  $("chap").querySelectorAll("button.chapter").forEach(b => b.onclick = () => start(b.dataset.id));
+  $("chap").querySelectorAll("form.code").forEach(f => f.onsubmit = ev => {
+    ev.preventDefault();
+    const c = CHAPTERS.find(x => x.id === f.dataset.id), inp = f.querySelector("input"), msg = f.querySelector(".msg");
+    if (norm(inp.value) === norm(c.code)) {
+      try { const pr = loadProg(); pr.open = [...new Set([...(pr.open || []), c.id])]; localStorage.setItem("foxy-bukvolend", JSON.stringify(pr)); } catch (e) {}
+      good(); sparkle(50, 55); face("happy"); setTimeout(showMenu, 900);
+      msg.textContent = "Ура! Розділ відкрито!";
+    } else {
+      bad(); f.classList.remove("nope"); void f.offsetWidth; f.classList.add("nope"); face("sad");
+      msg.textContent = inp.value.trim() ? "Ой, не те слово. Спробуй ще!" : "Напиши слово, яке сказала вчителька";
+    }
+  });
   setScene("city"); face("happy"); fox.style.transitionDuration = "0ms"; fox.style.left = "4%"; foxX = 4; idx = -1;
-  STORY = CHAPTERS[0].scenes; drawHud(); hud.innerHTML = "";
+  STORY = CHAPTERS[0].scenes; hud.innerHTML = "";
   $("cover").classList.remove("hide");
 }
 showMenu();
