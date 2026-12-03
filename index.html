@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Фоксі йде до Буквограду</title>
+<title>Пригоди Фоксі в Букволенді</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -46,8 +46,8 @@ h1{font:800 clamp(26px,4.5vw,42px)/1.05 Comfortaa,Nunito,sans-serif;margin:0 0 6
 .bubble::before{content:"";position:absolute;left:calc(var(--tail,24px) + 3px);bottom:-10px;border:6px solid transparent;border-top:9px solid #fffaf2;border-bottom:0;z-index:1}
 </style>
 <div class="wrap">
-<h1>Фоксі йде до Буквограду</h1>
-<p class="sub">Мультик-гра з голосними для 1 класу. Історія зупиняється на кожній перешкоді — допоможи Фоксі правильною відповіддю.</p>
+<h1>Пригоди Фоксі в Букволенді</h1>
+<p class="sub">Мультик-гра для 1 класу. Історія зупиняється на кожній перешкоді — допоможи Фоксі правильною відповіддю, і пригода продовжиться.</p>
 
 <div class="stage" id="stage">
   <div class="bg" id="bg"></div>
@@ -58,9 +58,8 @@ h1{font:800 clamp(26px,4.5vw,42px)/1.05 Comfortaa,Nunito,sans-serif;margin:0 0 6
   <div class="hud" id="hud"></div>
   <div class="ask" id="ask"><div class="paused">Пауза · допоможи Фоксі</div><div class="q" id="q"></div><div class="btns" id="askBtns"></div></div>
   <div class="cover" id="cover">
-    <div class="ttl">Фоксі йде<br>до Буквограду</div>
-    <button class="play" id="play" aria-label="Почати мультик"><svg viewBox="0 0 40 40"><path d="M14 9l18 11-18 11z" fill="currentColor"/></svg></button>
-    <div class="hint">5 пригод · голосні А, О, У, И, І</div>
+    <div class="ttl">Пригоди Фоксі<br>у Букволенді</div>
+    <div class="chap" id="chap"></div>
   </div>
 </div>
 <style>
@@ -103,6 +102,20 @@ h1{font:800 clamp(26px,4.5vw,42px)/1.05 Comfortaa,Nunito,sans-serif;margin:0 0 6
 .play svg{width:55%;margin-left:8%}
 @keyframes pulse{50%{transform:scale(1.07)}}
 .hint{font:800 clamp(12px,2vw,18px)/1 Nunito;background:#0005;padding:.45em .9em;border-radius:999px}
+.chap{width:min(100vw,1000px);max-width:100%;display:flex;gap:clamp(8px,2vw,18px);flex-wrap:wrap;justify-content:center;padding:0 3%}
+.chapter{display:grid;gap:2px;text-align:left;width:clamp(150px,30vw,260px);padding:.7em .95em;border:0;border-radius:18px;background:#fffaf2;color:#2b2233;cursor:pointer;box-shadow:0 6px 0 #b8560c,0 12px 24px -8px #0007;font:inherit;transition:transform .15s}
+.chapter:hover{transform:translateY(-3px)}
+.chapter:focus-visible{outline:4px solid #1d57b8;outline-offset:3px}
+.chapter .num{font:800 clamp(10px,1.4vw,13px)/1.2 Nunito;color:var(--org)}
+.chapter .nm{font:800 clamp(13px,2.1vw,20px)/1.15 Nunito}
+.chapter .ab{font:600 clamp(10px,1.4vw,13px)/1.3 Nunito;opacity:.75}
+.chapter .st{color:#e0a800;font-size:clamp(14px,2.2vw,20px);letter-spacing:.08em}.chapter .st em{color:#d9d2c5;font-style:normal}
+.chapter.soon{opacity:.75;cursor:default;box-shadow:0 6px 0 #9c8f80;background:#f1e9dd}
+.btn.alt{background:#1d57b8;box-shadow:0 4px 0 #123a7a}
+.opt.crystal{width:11%;aspect-ratio:.8;background:linear-gradient(160deg,#d9c9ff,#8c6be0 60%,#5b3fb0);clip-path:polygon(50% 0,100% 30%,85% 100%,15% 100%,0 30%);color:#fff}
+.opt.lantern{width:12%;aspect-ratio:.85;background:radial-gradient(circle at 50% 45%,#fff3c0,#f3b742 70%);border-radius:40% 40% 30% 30%;color:#5a3d00;font-size:clamp(13px,2.8vw,30px);box-shadow:0 0 0 4px #6b5a3a}
+.opt.lantern.lit{box-shadow:0 0 0 4px #6b5a3a,0 0 40px 18px #ffe58a}
+.opt.flower{width:12%;aspect-ratio:1;background:radial-gradient(circle,#ffd23f 0 30%,transparent 31%),radial-gradient(circle at 50% 0,#ff8fb1 0 30%,transparent 31%),radial-gradient(circle at 50% 100%,#ff8fb1 0 30%,transparent 31%),radial-gradient(circle at 0 50%,#ff8fb1 0 30%,transparent 31%),radial-gradient(circle at 100% 50%,#ff8fb1 0 30%,transparent 31%);color:#5a2a00}
 .end{position:absolute;inset:0;z-index:9;display:none;place-content:center;justify-items:center;text-align:center;gap:1vw;padding:3%}
 .end.on{display:grid}
 .endcard{background:#fffaf2;color:#2b2233;border-radius:22px;padding:1em 1.6em;max-width:70%;box-shadow:0 12px 30px -10px #0007}
@@ -119,9 +132,9 @@ h1{font:800 clamp(26px,4.5vw,42px)/1.05 Comfortaa,Nunito,sans-serif;margin:0 0 6
 <div class="bar">
   <label><input type="checkbox" id="voice"> Озвучувати репліки Фоксі</label>
   <span id="voiceNote" class="note" style="margin:0"></span>
-  <button class="ghost" id="restart">Почати спочатку</button>
+  <button class="ghost" id="restart">До розділів</button>
 </div>
-<p class="note">Для дорослих: неправильна відповідь не зупиняє гру — Фоксі потрапляє не туди, і дитина пробує ще раз. Наприкінці видно кількість спроб. Озвучка працює, якщо в браузері є український голос. На телефоні зручніше грати, повернувши його горизонтально.</p>
+<p class="note">Для дорослих: неправильна відповідь не зупиняє гру — Фоксі потрапляє не туди, і дитина пробує ще раз. Наприкінці розділу видно кількість спроб, а зірочки зберігаються на цьому пристрої. Озвучка працює, якщо в браузері є український голос. На телефоні зручніше грати, повернувши його горизонтально.</p>
 </div>
 
 <script>
@@ -153,14 +166,27 @@ const SCN = {
   owl: sky("#4b3f8f", "#9b8ad6") + `<circle cx="1350" cy="160" r="70" fill="#fff6c8"/><g fill="#fff" opacity=".8">${[[200,120],[420,80],[700,150],[950,60],[1150,210],[300,260]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g>` +
     hills("#3e6a58", "#2f5747") + `<rect x="1050" y="250" width="90" height="520" fill="#5a3a24"/><path d="M1090 380 L1300 330" stroke="#5a3a24" stroke-width="28"/><circle cx="1095" cy="230" r="190" fill="#2f6a46"/>` +
     `<g transform="translate(1250 260)"><ellipse cx="0" cy="40" rx="55" ry="70" fill="#9a6b42"/><circle cx="-22" cy="10" r="22" fill="#fff"/><circle cx="22" cy="10" r="22" fill="#fff"/><circle cx="-22" cy="12" r="10" fill="#222"/><circle cx="22" cy="12" r="10" fill="#222"/><path d="M-8 32 L0 46 L8 32Z" fill="#e0a800"/><path d="M-45 -30 L-30 -5 L-15 -22Z M45 -30 L30 -5 L15 -22Z" fill="#9a6b42"/></g>` + ground("#264a3c"),
+  cave: `<rect width="1600" height="900" fill="#3b2f4f"/><path d="M0 0 H1600 V900 H0Z" fill="#4a3c63"/><path d="M500 900 Q520 260 1000 240 Q1500 260 1560 900Z" fill="#1f1830"/>` +
+    [[560,0,90],[700,0,140],[860,0,80],[1020,0,160],[1180,0,100],[1340,0,130]].map(([x,y,h]) => `<path d="M${x - 30} ${y + 230} L${x + 30} ${y + 230} L${x} ${y + 230 + h}Z" fill="#5a4a78"/>`).join("") +
+    `<g fill="#9b85d6" opacity=".55"><circle cx="700" cy="520" r="6"/><circle cx="1240" cy="470" r="5"/><circle cx="980" cy="600" r="4"/></g><rect y="760" width="1600" height="140" fill="#2a2140"/><ellipse cx="1040" cy="780" rx="420" ry="40" fill="#352a50"/>`,
+  fog: sky("#9fb2c8", "#dfe7ef") + hills("#8aa79a", "#7a988b") +
+    tree(150, 540, 1.1, "#5f7f70") + tree(420, 500, .8, "#6f8f80") + tree(1450, 520, 1.1, "#5f7f70") + tree(1220, 480, .7, "#6f8f80") +
+    `<rect y="740" width="1600" height="160" fill="#7f9a86"/><g fill="#fff" opacity=".55"><ellipse cx="400" cy="600" rx="420" ry="70"/><ellipse cx="1200" cy="560" rx="460" ry="80"/><ellipse cx="800" cy="720" rx="600" ry="70"/></g>` +
+    [[830,520],[1070,470],[1310,520]].map(([x,y]) => `<rect x="${x - 5}" y="${y}" width="10" height="${760 - y}" fill="#5a4a3a"/>`).join(""),
+  meadow: sky("#a6defc", "#f0fbff") + cloud(240, 120, 1) + cloud(1180, 90, .8) + hills("#a5dc84", "#8bd06d") + `<rect y="720" width="1600" height="180" fill="#7cc65d"/>` +
+    Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 137) % 1600}" cy="${740 + (i * 53) % 140}" r="9" fill="${["#ff8fb1","#ffd23f","#fff","#b48cff"][i % 4]}"/>`).join("") +
+    `<g transform="translate(1240 250)"><ellipse cx="0" cy="0" rx="46" ry="34" fill="#ffd23f"/><path d="M-20 -32 V32 M8 -34 V34" stroke="#2b2233" stroke-width="12"/><ellipse cx="-12" cy="-44" rx="24" ry="16" fill="#e8f6ff" opacity=".9"/><ellipse cx="16" cy="-46" rx="24" ry="16" fill="#e8f6ff" opacity=".9"/><circle cx="42" cy="-6" r="6" fill="#2b2233"/></g>`,
   city: sky("#ffe0b8", "#fff7ea") + cloud(200, 100, 1) + cloud(1200, 140, .9) + hills("#a5d98d", "#86c972") +
     ["А","О","У","И","І"].map((v, i) => { const x = 620 + i * 190, h = 260 + (i % 2) * 70, c = ["#e5454d","#f08a1a","#3a9e4c","#1d57b8","#8c4dbf"][i];
       return `<rect x="${x}" y="${760 - h}" width="150" height="${h}" fill="${c}"/><path d="M${x - 15} ${760 - h} L${x + 75} ${680 - h} L${x + 165} ${760 - h}Z" fill="#6b3d1b"/><text x="${x + 75}" y="${760 - h + 110}" font-family="Nunito,sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">${v}</text><rect x="${x + 50}" y="680" width="50" height="80" fill="#fff8" rx="6"/>`; }).join("") +
     ground("#e2c38a")
 };
 
-/* ---------- story ---------- */
-const STORY = [
+/* ---------- story: chapters ---------- */
+const CHAPTERS = [
+ { id: "ch1", title: "Дорога до Букволенду", about: "8 пригод · голосні А, О, У, И, І", finalBg: "city",
+   final: "Ми в Букволенді! Тут у кожному будиночку живе голосна. Завтра покажу тобі все місто — тут стільки таємниць!",
+   scenes: [
   { bg: "forest", intro: "Ой, стежка розходиться на три доріжки! Чарівна мапа каже: безпечна та, де стоїть голосна буква.",
     question: "Обери доріжку з голосною буквою", kind: "sign",
     opts: [{ t: "М", x: 58, y: 42, fail: "Ай, колючі кущі! М — приголосна, її не заспіваєш. Спробуй ще!", boom: "Колюче!" },
@@ -173,26 +199,45 @@ const STORY = [
            { t: "Л", x: 74, y: 20, fail: "Буль-буль! Це буква Л, а не А. Спробуй ще раз!", boom: "Буль!" },
            { t: "А", x: 89, y: 12, ok: true }],
     win: "Ура, сухі лапки! А — як широко відкритий ротик: а-а-а!" },
-  { bg: "gate", intro: "Ворота Буквограду зачинені. Щоб відчинити замок, треба вставити пропущену букву в слово С…Р.",
-    question: "Яка буква пропущена: с _ р?", kind: "key",
-    opts: [{ t: "М", x: 30, y: 30, fail: "Ключ не підходить! «Смр» — такого слова немає. Спробуй ще!", boom: "Клац!" },
-           { t: "И", x: 46, y: 38, ok: true },
-           { t: "Т", x: 62, y: 30, fail: "Замок не відчиняється! «Стр» — не слово. Яка голосна ховається?", boom: "Клац!" }],
-    win: "Сир! Замок відчинився! Голосна И сховалася в серединці слова." },
+  { bg: "cave", intro: "Темна печера! Тут живе Луна-відлуння. Вона повторює лише голосні звуки. Зараз я крикну: «ЛІС!»",
+    question: "Що відповість луна на слово «ліс»?", kind: "crystal",
+    opts: [{ t: "Л", x: 56, y: 22, fail: "Тиша… Луна не повторює Л — це приголосна. Послухай ще: л-І-с.", boom: "Тиша…" },
+           { t: "І", x: 70, y: 30, ok: true },
+           { t: "С", x: 84, y: 22, fail: "С-с-с… Луна мовчить. С — приголосна, а луна любить голосні.", boom: "Тиша…" }],
+    win: "«І-і-і!» — відповіла луна. У слові «ліс» живе голосна І!" },
   { bg: "bridge", intro: "Хиткий місток через яр. Ступати можна лише на дощечку зі словом, де є звук [у].",
     question: "На якій дощечці слово зі звуком [у]?", kind: "plank",
     opts: [{ t: "кіт", x: 41, y: 30, fail: "Тріск! Дощечка зламалася. У слові «кіт» звук [і], а не [у].", boom: "Тріск!" },
            { t: "мак", x: 53, y: 24, fail: "Ой-ой, хитається! «Мак» — тут звук [а]. Шукай [у]!", boom: "Хить!" },
            { t: "дуб", x: 65, y: 30, ok: true }],
     win: "Д-у-у-б! Чуєш [у]? Дощечка міцна, перебігаю!" },
+  { bg: "fog", intro: "Ой, густий туман, нічого не видно! Ліхтарик засвітиться, якщо слово на ньому починається з голосної.",
+    question: "Яке слово починається з голосної?", kind: "lantern",
+    opts: [{ t: "ніс", x: 52, y: 40, fail: "Ліхтарик не світить: «ніс» починається з Н. Спробуй інший!", boom: "Темно!" },
+           { t: "око", x: 67, y: 46, ok: true },
+           { t: "рот", x: 82, y: 40, fail: "Темно… «Рот» починається з Р — це приголосна.", boom: "Темно!" }],
+    win: "О-око! Слово починається з О — і ліхтарик засяяв. Туман розходиться!" },
+  { bg: "meadow", intro: "Квіткова галявина! Бджілка Дзизя збирає нектар лише з голосних квіточок. Але одна квіточка тут зайва.",
+    question: "На якій квітці НЕ голосна буква?", kind: "flower",
+    opts: [{ t: "У", x: 54, y: 16, fail: "Дзизя каже: «Це голосна У, її можна співати: у-у-у!» Шукай зайву.", boom: "Дзз!" },
+           { t: "Ш", x: 68, y: 22, ok: true },
+           { t: "О", x: 82, y: 16, fail: "«О-о-о — співає ж!» — сміється Дзизя. Це голосна. Шукай далі!", boom: "Дзз!" }],
+    win: "Ш-ш-ш — шелестить, а не співає! Ш — приголосна. Дзизя дякує й показує дорогу." },
   { bg: "owl", intro: "Біля самого міста живе мудра Сова. Вона пропускає тільки тих, хто знає голосні.",
     question: "Скільки голосних у слові МАМА?", kind: "leaf",
     opts: [{ t: "1", x: 46, y: 36, fail: "Сова хитає головою: «У-ху, ні! Послухай ще раз: м-А-м-А»", boom: "У-ху!" },
            { t: "2", x: 60, y: 44, ok: true },
            { t: "3", x: 74, y: 36, fail: "«Забагато!» — каже Сова. Порахуй, скільки разів співаємо а-а.", boom: "У-ху!" }],
-    win: "Дві голосні: м-А-м-А! Сова пропускає нас. Буквоград зовсім близько!" }
+    win: "Дві голосні: м-А-м-А! Сова пропускає нас. Букволенд зовсім близько!" },
+  { bg: "gate", intro: "Ось і ворота Букволенду! Але вони зачинені. Щоб відчинити замок, треба вставити пропущену букву в слово С…Р.",
+    question: "Яка буква пропущена: с _ р?", kind: "key",
+    opts: [{ t: "М", x: 30, y: 30, fail: "Ключ не підходить! «Смр» — такого слова немає. Спробуй ще!", boom: "Клац!" },
+           { t: "И", x: 46, y: 38, ok: true },
+           { t: "Т", x: 62, y: 30, fail: "Замок не відчиняється! «Стр» — не слово. Яка голосна ховається?", boom: "Клац!" }],
+    win: "Сир! Замок відчинився! Голосна И сховалася в серединці слова. Заходимо!" }
+ ]},
+ { id: "ch2", title: "Таємниця Букволенду", about: "Нові пригоди в місті", soon: true }
 ];
-const FINAL = "Ми в Буквограді! Тут у кожному будиночку живе голосна. Дякую, що допоміг мені!";
 
 /* ---------- sound + voice ---------- */
 let actx;
@@ -238,7 +283,10 @@ function sparkle(x, y) { for (let i = 0; i < 12; i++) { const s = document.creat
   const a = i / 12 * Math.PI * 2; s.style.setProperty("--dx", Math.cos(a) * 90 + "px"); s.style.setProperty("--dy", Math.sin(a) * 70 + "px"); fx.append(s); setTimeout(() => s.remove(), 1200); } }
 
 /* ---------- game flow ---------- */
+let CH = CHAPTERS[0], STORY = CH.scenes;
 let idx = 0, tries = 0, run = 0;
+function loadProg() { try { return JSON.parse(localStorage.getItem("foxy-bukvolend") || "{}"); } catch (e) { return {}; } }
+function saveProg(id, st) { try { const p = loadProg(); p[id] = Math.max(p[id] || 0, st); localStorage.setItem("foxy-bukvolend", JSON.stringify(p)); } catch (e) {} }
 function drawHud() { hud.innerHTML = STORY.map((_, i) => `<i class="${i < idx ? "done" : i === idx ? "now" : ""}"></i>`).join(""); }
 function setScene(name) { bg.innerHTML = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCN[name]}</svg>`; }
 function showAsk(text, buttons = []) {
@@ -271,7 +319,7 @@ async function choose(sc, k, btns, myRun) {
   await walkTo(Math.min(o.x - 8, 82), 1000);
   if (myRun !== run) return;
   if (o.ok) {
-    good(); sparkle(o.x, 100 - o.y - 10); fox.classList.add("jump");
+    good(); b.classList.add("lit"); sparkle(o.x, 100 - o.y - 10); fox.classList.add("jump");
     await say(sc.win, "happy"); fox.classList.remove("jump");
     if (myRun !== run) return;
     await walkTo(115, 1400);
@@ -293,28 +341,51 @@ async function choose(sc, k, btns, myRun) {
 
 async function finish(myRun) {
   idx = STORY.length; drawHud();
-  bg.classList.add("out"); await wait(450); setScene("city"); bg.classList.remove("out"); opts.innerHTML = "";
+  bg.classList.add("out"); await wait(450); setScene(CH.finalBg); bg.classList.remove("out"); opts.innerHTML = "";
   fox.style.transitionDuration = "0ms"; fox.style.left = "-25%"; foxX = -25; await wait(50);
   await walkTo(20); if (myRun !== run) return;
   good(); sparkle(30, 45); sparkle(70, 30); fox.classList.add("jump");
-  await say(FINAL, "happy"); fox.classList.remove("jump"); if (myRun !== run) return;
+  await say(CH.final, "happy"); fox.classList.remove("jump"); if (myRun !== run) return;
   bubble.classList.remove("on");
   const st = tries <= 1 ? 3 : tries <= 4 ? 2 : 1;
+  saveProg(CH.id, st);
   const end = document.createElement("div"); end.className = "end on";
-  end.innerHTML = `<div class="endcard"><b>Ти знавець голосних!</b><div class="stars">${"★".repeat(st)}<span>${"★".repeat(3 - st)}</span></div>
-    <div>Пригод пройдено: 5 із 5 · Спроб із помилкою: ${tries}</div></div>`;
-  const again = document.createElement("button"); again.className = "btn"; again.textContent = "Грати ще раз"; again.onclick = start;
-  end.append(again); stage.append(end); again.focus();
+  end.innerHTML = `<div class="endcard"><b>Розділ пройдено!</b><div class="stars">${"★".repeat(st)}<span>${"★".repeat(3 - st)}</span></div>
+    <div>${STORY.length} пригод із ${STORY.length} · Спроб із помилкою: ${tries}</div></div>`;
+  const row = document.createElement("div"); row.className = "btns";
+  const again = document.createElement("button"); again.className = "btn"; again.textContent = "Грати ще раз"; again.onclick = () => start(CH.id);
+  const menu = document.createElement("button"); menu.className = "btn alt"; menu.textContent = "До розділів"; menu.onclick = showMenu;
+  row.append(again, menu); end.append(row); stage.append(end); again.focus();
 }
 
-function start() {
-  run++; tries = 0; try { speechSynthesis.cancel(); } catch (e) {}
+function stopAll() {
+  run++; try { speechSynthesis.cancel(); } catch (e) {}
   stage.querySelectorAll(".end").forEach(e => e.remove());
-  $("cover").classList.add("hide"); hideAsk(); bubble.classList.remove("on"); fx.innerHTML = "";
-  fox.classList.remove("fall", "jump"); playScene(0, run);
+  hideAsk(); bubble.classList.remove("on"); fx.innerHTML = ""; opts.innerHTML = "";
+  fox.classList.remove("fall", "jump", "walk", "flip");
 }
-setScene("forest"); face("happy"); fox.style.left = "8%"; foxX = 8; drawHud();
-$("play").onclick = start; $("restart").onclick = start;
+function start(id) {
+  stopAll(); tries = 0;
+  CH = CHAPTERS.find(c => c.id === id) || CHAPTERS[0]; STORY = CH.scenes;
+  $("cover").classList.add("hide"); playScene(0, run);
+}
+function showMenu() {
+  stopAll();
+  const p = loadProg();
+  $("chap").innerHTML = CHAPTERS.map((c, i) => {
+    const st = p[c.id] || 0;
+    return `<button class="chapter${c.soon ? " soon" : ""}" data-id="${c.id}" ${c.soon ? "disabled" : ""}>
+      <span class="num">Розділ ${i + 1}</span><span class="nm">${c.title}</span>
+      <span class="ab">${c.soon ? "Скоро" : c.about}</span>
+      ${c.soon ? "" : `<span class="st">${"★".repeat(st)}<em>${"★".repeat(3 - st)}</em></span>`}</button>`;
+  }).join("");
+  $("chap").querySelectorAll(".chapter:not(.soon)").forEach(b => b.onclick = () => start(b.dataset.id));
+  setScene("city"); face("happy"); fox.style.transitionDuration = "0ms"; fox.style.left = "4%"; foxX = 4; idx = -1;
+  STORY = CHAPTERS[0].scenes; drawHud(); hud.innerHTML = "";
+  $("cover").classList.remove("hide");
+}
+showMenu();
+$("restart").onclick = showMenu;
 }
 </script>
 </body>
